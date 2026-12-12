@@ -104,7 +104,7 @@
           + 추가
         </button>
         <button type="button" onclick="openModeSwitchModal()" id="modeSwitchBtn" title="클릭하여 YB / OB 보기 모드를 전환합니다 (기기별 저장)" class="text-[11px] font-bold text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/40 px-2 py-1 rounded-md leading-none transition">YB</button>
-        <span id="appVersionBadge" title="3초 이상 길게 누르면 YB / OB 모드를 전환할 수 있습니다" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none select-none cursor-pointer">v2.0.0</span>
+        <span id="appVersionBadge" title="3초 이상 길게 누르면 YB / OB 모드를 전환할 수 있습니다" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none select-none cursor-pointer">v2.1.0</span>
       </div>
     </div>
 
@@ -115,22 +115,26 @@
         <span id="currentRefTimeDisplay" class="font-bold text-amber-300 tracking-tight"></span>
         <span id="testModeBadge" class="hidden bg-amber-500 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded">테스트중</span>
       </div>
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="pendingBadge" onclick="fetchSchedule(true)" title="시트로 다시 보내기" class="hidden bg-amber-500 text-slate-900 text-[10px] font-extrabold px-2 py-1 rounded-md leading-none">미전송 0건</button>
         <button id="resetRefTimeBtn" onclick="resetRefTimeToReal()" class="hidden bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 font-semibold px-2.5 py-1 rounded-md transition">
           실시간 복귀
+        </button>
+        <button id="refreshBtn" onclick="fetchSchedule(true)" title="구글 시트에서 최신 일정을 다시 불러옵니다" class="bg-white/15 hover:bg-white/25 text-sky-100 font-bold text-[11px] px-2.5 py-1 rounded-md transition min-h-[28px] whitespace-nowrap">
+          동기화
         </button>
       </div>
     </div>
 
     <!-- 탭 메뉴: 요약(0) + 1일차~4일차 + RAW 일정등록(5) -->
-    <div id="dayTabs" class="flex bg-[#16506b] px-2 pt-1 gap-1 overflow-x-auto no-scrollbar">
-      <button onclick="selectTab(0)" data-tab="0" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">요약</button>
-      <button onclick="selectTab(6)" data-tab="6" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">장소</button>
-      <button onclick="selectTab(1)" data-tab="1" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">1일차 (12/26)</button>
-      <button onclick="selectTab(2)" data-tab="2" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">2일차 (12/27)</button>
-      <button onclick="selectTab(3)" data-tab="3" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">3일차 (12/28)</button>
-      <button onclick="selectTab(4)" data-tab="4" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">4일차 (12/29)</button>
-      <button onclick="selectTab(5)" data-tab="5" class="day-tab flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2.5 min-h-[40px]">RAW 일정등록</button>
+    <div id="dayTabs" class="flex flex-wrap sm:flex-nowrap bg-[#16506b] px-2 pt-1 gap-1">
+      <button onclick="selectTab(0)" data-tab="0" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">요약</button>
+      <button onclick="selectTab(6)" data-tab="6" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">장소</button>
+      <button onclick="selectTab(1)" data-tab="1" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">1일차 (12/26)</button>
+      <button onclick="selectTab(2)" data-tab="2" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">2일차 (12/27)</button>
+      <button onclick="selectTab(3)" data-tab="3" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">3일차 (12/28)</button>
+      <button onclick="selectTab(4)" data-tab="4" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">4일차 (12/29)</button>
+      <button onclick="selectTab(5)" data-tab="5" class="day-tab flex-1 basis-[22%] sm:basis-auto py-2 text-xs sm:text-sm font-bold rounded-t-lg transition whitespace-nowrap px-2 min-h-[38px]">RAW 일정등록</button>
     </div>
   </header>
 
@@ -141,7 +145,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-sm sm:text-base font-bold text-slate-800">일자별 주요 일정 요약 (12/26 ~ 12/29)</h2>
-            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v2.0.0</span>
+            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v2.1.0</span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">기준 시간에 해당하는 현재 일정은 주황색으로 강조됩니다. (두 손가락 핀치 확대 가능)</p>
         </div>
@@ -150,13 +154,13 @@
         </button>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm table-fixed min-w-[360px]">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm table-fixed">
           <thead>
             <tr class="bg-[#1d6586] text-white">
-              <th class="py-2.5 px-2 rounded-tl-lg font-bold w-[19%]">일자</th>
-              <th class="py-2.5 px-2 font-bold w-[39%]">시간 기준 주요 일정</th>
-              <th class="py-2.5 px-2 font-bold w-[30%]">비고 (항공·숙소)</th>
-              <th class="py-2.5 px-1 rounded-tr-lg font-bold text-center w-[12%]">지도</th>
+              <th class="py-2.5 px-1.5 rounded-tl-lg font-bold w-[18%]">일자</th>
+              <th class="py-2.5 px-1.5 font-bold w-[40%]">시간 기준 주요 일정</th>
+              <th class="py-2.5 px-1.5 font-bold w-[27%]">비고 (항공·숙소)</th>
+              <th class="py-2.5 px-1 rounded-tr-lg font-bold text-center w-[15%]">지도</th>
             </tr>
           </thead>
           <tbody id="summaryTableBody" class="divide-y divide-slate-200">
@@ -205,12 +209,12 @@
     <!-- 상단 지도 영역 -->
     <section class="relative w-full h-[38vh] min-h-[240px] shrink-0 border-b border-slate-200 z-10">
       <div id="map" class="w-full h-full"></div>
-      <div class="absolute bottom-2 left-2 right-2 z-[400] flex items-center justify-between pointer-events-none gap-2">
-        <div class="bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-lg shadow text-xs font-semibold text-slate-700 border border-slate-200 flex items-center gap-2 pointer-events-auto">
+      <div class="absolute bottom-2 left-2 right-2 z-[400] flex flex-wrap items-end justify-between gap-1.5 pointer-events-none">
+        <div class="bg-white/95 backdrop-blur px-2.5 py-1.5 rounded-lg shadow text-xs font-semibold text-slate-700 border border-slate-200 flex items-center gap-2 pointer-events-auto whitespace-nowrap">
           <span id="selectedMapCount">지도 표기: 0개</span>
           <button onclick="toggleSelectAllMap()" id="toggleAllMapBtn" class="text-[#1d6586] underline font-bold">전체해제</button>
         </div>
-        <div id="gpsBanner" class="hidden bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg shadow text-xs font-bold pointer-events-auto">
+        <div id="gpsBanner" class="hidden max-w-full bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg shadow text-[11px] font-bold leading-snug pointer-events-auto">
         </div>
       </div>
     </section>
@@ -346,7 +350,7 @@
         <input id="timeModalInput" type="time" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-base font-bold text-slate-800 focus:outline-none focus:border-[#1d6586]" />
       </div>
       <label class="flex items-center gap-2 text-xs text-slate-700 bg-sky-50 border border-sky-200 rounded-xl p-2.5 cursor-pointer select-none">
-        <input id="shiftSubsequentTimesCheckbox" type="checkbox" checked class="w-4 h-4 accent-[#1d6586] rounded" />
+        <input id="shiftSubsequentTimesCheckbox" type="checkbox" class="w-4 h-4 accent-[#1d6586] rounded" />
         <span>변경 차이만큼 당일 이후 일정 시간도 함께 이동</span>
       </label>
       <div class="flex justify-between items-center pt-2">
@@ -423,10 +427,14 @@
         <textarea id="modalMemoInput" rows="3" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:outline-none focus:border-[#1d6586]" placeholder="메모를 입력하세요..."></textarea>
       </div>
 
+      <div id="obReadonlyNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold px-3 py-2 rounded-xl leading-snug">
+        OB 모드 — 읽기 전용입니다. 일정 수정·삭제는 YB 모드에서만 할 수 있습니다.
+      </div>
+
       <div class="flex justify-between items-center pt-1">
-        <button onclick="deleteCurrentItem()" class="text-xs text-red-500 font-semibold px-2 py-2">일정 삭제</button>
+        <button onclick="deleteCurrentItem()" id="deleteItemBtn" class="text-xs text-red-500 font-semibold px-2 py-2">일정 삭제</button>
         <div class="flex gap-2">
-          <button onclick="closeMemoModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">취소</button>
+          <button onclick="closeMemoModal()" id="memoCancelBtn" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">취소</button>
           <button onclick="saveMemo()" id="saveMemoBtn" class="px-4 py-2 text-xs font-bold text-white bg-[#1d6586] rounded-xl">저장하기</button>
         </div>
       </div>
@@ -534,10 +542,13 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzRFxpolVDXByVrVD0jEyTGNpkUWiU9u22_Cm2Y8gRIq6gNINOzEahsQ0XdH6DaPCgL/exec';
-    const CACHE_KEY = 'fukuoka_trip_2026_cache_v14';
+    const CACHE_KEY = 'fukuoka_trip_2026_cache_v15';
     const MAP_SELECTION_KEY = 'fukuoka_trip_2026_map_selected_v11';
     const VISITED_KEY = 'fukuoka_trip_2026_visited_v7';
     const VISIT_RADIUS_METERS = 30; // 방문 판정 기준 반경: 30m 이내
+    const TRIP_START = new Date('2026-12-26T00:00:00+09:00');
+    const TRIP_END_EXCLUSIVE = new Date('2026-12-30T00:00:00+09:00');
+    const AUTO_VISIT_MAX_ACCURACY = 80; // 자동 방문 판정에서 제외할 GPS 정확도 상한(m)
 
     const DAY_META = {
       1: { label: '1일차', date: '12/26(토)', fullDate: '2026-12-26' },
@@ -547,12 +558,12 @@
     };
 
     const DEFAULT_SCHEDULES = [
-      { id: 1, day: 1, order: 1, time: "07:00", place: "집", lat: 37.3023, lng: 126.9734, category: "교통", memo: "[자차] 출발 (수원시 장안구 하률로 71)" },
+      { id: 1, day: 1, order: 1, time: "07:00", place: "집", lat: 37.30, lng: 126.97, category: "교통", memo: "[자차] 출발" },
       { id: 34, day: 1, order: 2, time: "07:30", place: "시흥 휴게소", lat: 37.3838, lng: 126.8554, category: "교통", memo: "휴게소 경유 (시흥하늘휴게소)" },
       { id: 2, day: 1, order: 3, time: "08:30", place: "인천공항 2터미널 (탑승수속)", lat: 37.4682, lng: 126.4342, category: "교통", memo: "탑승수속 (대한항공, 에어부산)" },
       { id: 3, day: 1, order: 4, time: "10:50", place: "인천공항 2터미널 (출발)", lat: 37.4682, lng: 126.4342, category: "교통", memo: "출발 (대한항공 10:50~12:30 / 에어부산 11:10~12:50)" },
       { id: 4, day: 1, order: 5, time: "12:30", place: "후쿠오카 공항", lat: 33.5859, lng: 130.4507, category: "교통", memo: "도착" },
-      { id: 5, day: 1, order: 6, time: "14:00", place: "호텔 (체크인)", lat: 33.5902, lng: 130.4112, category: "숙소", memo: "[택시] 체크인 (숙소 확정 후 좌표 업데이트 필요)" },
+      { id: 5, day: 1, order: 6, time: "14:00", place: "크로스 라이프 하카타 텐진 (체크인)", lat: 33.5878, lng: 130.4067, category: "숙소", memo: "[택시] 체크인 (春吉3-26-30)" },
       { id: 6, day: 1, order: 7, time: "14:30", place: "라라포트 (아카짱혼포)", lat: 33.5653, lng: 130.4408, category: "쇼핑", memo: "운영: 10:00~21:00 / 라라포트 3층" },
       { id: 7, day: 1, order: 8, time: "", place: "라라포트 (후쿠오카 장난감 미술관)", lat: 33.5653, lng: 130.4408, category: "관광", memo: "운영: 10:00~17:00 / 입장료(1시간): 1인 1100엔" },
       { id: 8, day: 1, order: 9, time: "", place: "라라포트 (Markey's / Petit Main)", lat: 33.5653, lng: 130.4408, category: "쇼핑", memo: "유아동복 3층" },
@@ -562,7 +573,7 @@
       { id: 12, day: 1, order: 13, time: "", place: "칼디 (텐진 지하상가)", lat: 33.5906, lng: 130.3995, category: "쇼핑", memo: "조미료 쇼핑 / 운영: 10:00~21:00" },
       { id: 13, day: 1, order: 14, time: "", place: "몽벨 (후쿠오카 텐진점)", lat: 33.5880, lng: 130.3985, category: "쇼핑", memo: "운영: 10:30~21:00 / 일요일 중식 후 갔다가 재하 잠깐 호텔에서 재워도 됨" },
       { id: 14, day: 1, order: 15, time: "", place: "이온쇼퍼즈 후쿠오카", lat: 33.5925, lng: 130.3982, category: "쇼핑", memo: "운영: 9:00~22:00 / 일요일 중식 후 갔다가 재하 잠깐 호텔에서 재워도 됨" },
-      { id: 15, day: 2, order: 1, time: "07:00", place: "호텔 (조식)", lat: 33.5902, lng: 130.4112, category: "숙소", memo: "조식" },
+      { id: 15, day: 2, order: 1, time: "07:00", place: "크로스 라이프 하카타 텐진 (조식)", lat: 33.5878, lng: 130.4067, category: "숙소", memo: "조식" },
       { id: 16, day: 2, order: 2, time: "10:00", place: "호빵맨 박물관", lat: 33.5947, lng: 130.4063, category: "관광", memo: "관광 / 운영: 10:00~17:00(입장마감 16:00)" },
       { id: 17, day: 2, order: 3, time: "12:30", place: "이나바쵸 잇케이", lat: 33.5916, lng: 130.4018, category: "식당", memo: "중식 / 운영: 11:00~15:00, 17:00~23:00" },
       { id: 18, day: 2, order: 4, time: "", place: "시마무라 악기", lat: 33.5897, lng: 130.4207, category: "쇼핑", memo: "아뮤플라자 7층(하카타역) / 텐진 이와타야백화점 신관 5층에도 있음" },
@@ -570,14 +581,14 @@
       { id: 20, day: 2, order: 6, time: "", place: "캐널시티 (알펜 후쿠오카)", lat: 33.5898, lng: 130.4108, category: "쇼핑", memo: "쇼핑" },
       { id: 21, day: 2, order: 7, time: "", place: "캐널시티 (베이비갭)", lat: 33.5898, lng: 130.4108, category: "쇼핑", memo: "쇼핑" },
       { id: 22, day: 2, order: 8, time: "", place: "리커 마운틴", lat: 33.5912, lng: 130.4055, category: "쇼핑", memo: "운영: 16:00~2:00" },
-      { id: 23, day: 2, order: 9, time: "", place: "석식 (미정)", lat: 33.5902, lng: 130.4112, category: "식당", memo: "석식 장소 확정 후 업데이트" },
-      { id: 24, day: 3, order: 1, time: "07:00", place: "호텔 (식사)", lat: 33.5902, lng: 130.4112, category: "숙소", memo: "식사" },
+      { id: 23, day: 2, order: 9, time: "", place: "석식 (미정)", lat: 33.5878, lng: 130.4067, category: "식당", memo: "석식 장소 확정 후 업데이트" },
+      { id: 24, day: 3, order: 1, time: "07:00", place: "크로스 라이프 하카타 텐진 (식사)", lat: 33.5878, lng: 130.4067, category: "숙소", memo: "식사" },
       { id: 25, day: 3, order: 2, time: "", place: "마린월드", lat: 33.6656, lng: 130.3636, category: "관광", memo: "[택시/버스/버스+페리] 관광 (10:00~17:00) / 아쿠아리움쇼: 11:15, 13:00, 14:30 / 돌고래·물개쇼: 11:30, 13:30, 15:00" },
       { id: 26, day: 3, order: 3, time: "", place: "마린월드 내 식당 (Reilly)", lat: 33.6656, lng: 130.3636, category: "식당", memo: "Reilly(돌고래 보이는 식당)" },
       { id: 27, day: 3, order: 4, time: "", place: "요시즈카 우나기야", lat: 33.5927, lng: 130.4068, category: "식당", memo: "석식 / 운영: 10:00~21:00(수요일 휴무)" },
-      { id: 28, day: 3, order: 5, time: "", place: "호텔 (복귀)", lat: 33.5902, lng: 130.4112, category: "숙소", memo: "호텔 휴식" },
+      { id: 28, day: 3, order: 5, time: "", place: "크로스 라이프 하카타 텐진 (복귀)", lat: 33.5878, lng: 130.4067, category: "숙소", memo: "호텔 휴식" },
       { id: 29, day: 3, order: 6, time: "", place: "샴드뱅", lat: 33.5889, lng: 130.4095, category: "쇼핑", memo: "캐널시티 근처 리커샵(호텔에서 도보 10분) / 운영: 10:00~20:00(일요일 휴무)" },
-      { id: 30, day: 4, order: 1, time: "07:00", place: "호텔 (식사)", lat: 33.5902, lng: 130.4112, category: "숙소", memo: "식사 (운영: 7:00~10:00)" },
+      { id: 30, day: 4, order: 1, time: "07:00", place: "크로스 라이프 하카타 텐진 (식사)", lat: 33.5878, lng: 130.4067, category: "숙소", memo: "식사 (운영: 7:00~10:00)" },
       { id: 31, day: 4, order: 2, time: "08:00", place: "후쿠오카 공항 (탑승수속)", lat: 33.5859, lng: 130.4507, category: "교통", memo: "탑승수속" },
       { id: 32, day: 4, order: 3, time: "10:00", place: "후쿠오카 공항 (출발)", lat: 33.5859, lng: 130.4507, category: "교통", memo: "출발 (대한항공 10:30~12:00 / 에어부산 10:00~11:45)" },
       { id: 33, day: 4, order: 4, time: "12:00", place: "인천공항 2터미널 (도착)", lat: 37.4682, lng: 126.4342, category: "교통", memo: "도착" }
@@ -690,7 +701,7 @@
       const c = String((item && item.category) || '').trim();
       const text = p + ' ' + m;
       if (text.includes('마린월드') || text.includes('reilly') || text.includes('아쿠아리움') || text.includes('돌고래')) return true;
-      if (text.includes('호텔') || text.includes('체크인') || text.includes('조식') || text.includes('숙소') || c === '숙소') return true;
+      if (text.includes('호텔') || text.includes('체크인') || text.includes('조식') || text.includes('숙소') || text.includes('크로스 라이프') || text.includes('하카타 텐진') || c === '숙소') return true;
       if (text.includes('공항') || text.includes('항공') || text.includes('대한항공') || text.includes('에어부산') || text.includes('탑승수속') || text.includes('출발') || text.includes('도착')) return true;
       return false;
     }
@@ -824,6 +835,16 @@
     let lastKnownUserLocation = null; // { lat, lng, label }
     let selectedPlaceCategory = '전체';
 
+    function isHotelPlaceName(place) {
+      const p = String(place || '').toLowerCase();
+      return p.includes('크로스 라이프') || p.includes('하카타 텐진') || p.includes('호텔') || p.includes('숙소') || p.includes('체크인') || p.includes('료칸') || p.includes('에어비앤비');
+    }
+
+    function isWithinTripPeriod(date) {
+      const d = date || new Date();
+      return d >= TRIP_START && d < TRIP_END_EXCLUSIVE;
+    }
+
     function inferPlaceCategory(item) {
       if (item && PLACE_CATEGORIES.includes(String(item.category || '').trim())) {
         return String(item.category).trim();
@@ -832,7 +853,7 @@
       const m = String((item && item.memo) || '').toLowerCase();
       const text = p + ' ' + m;
 
-      if (text.includes('호텔') || text.includes('숙소') || text.includes('체크인') || text.includes('료칸') || text.includes('에어비앤비')) return '숙소';
+      if (isHotelPlaceName(p)) return '숙소';
       if (text.includes('공항') || text.includes('휴게소') || text.includes('출발') || text.includes('도착') || text.includes('탑승') || text.includes('집') || text.includes('역') || text.includes('페리') || text.includes('버스')) return '교통';
       if (text.includes('스시') || text.includes('식당') || text.includes('우나기') || text.includes('잇케이') || text.includes('라멘') || text.includes('모츠나베') || text.includes('중식') || text.includes('석식') || text.includes('저녁') || text.includes('점심') || text.includes('이모야') || text.includes('카페') || text.includes('맛집') || text.includes('reilly')) return '식당';
       if (text.includes('박물관') || text.includes('미술관') || text.includes('마린월드') || text.includes('타워') || text.includes('공원') || text.includes('신사') || text.includes('다자이후') || text.includes('관광') || text.includes('해변')) return '관광';
@@ -1112,6 +1133,9 @@
     }
 
     function checkNearbyVisits(isManual) {
+      // 자동 판정은 여행 기간(12/26~12/29)에만 돌립니다. 집에서 앱을 열어 '집'이 방문 처리되는 것을 막습니다.
+      if (!isManual && !isWithinTripPeriod()) return;
+
       if (!navigator.geolocation) {
         if (isManual) alert('이 기기에서는 GPS 위치 확인을 지원하지 않습니다.');
         return;
@@ -1127,9 +1151,12 @@
         (pos) => {
           const userLat = pos.coords.latitude;
           const userLng = pos.coords.longitude;
+          const accuracy = Number(pos.coords.accuracy);
+          // 자동 판정은 GPS 정확도가 확보된 경우에만 합니다(수동 '위치체크'는 그대로 동작).
+          const accuracyOk = isManual || !isFinite(accuracy) || accuracy <= AUTO_VISIT_MAX_ACCURACY;
           let newlyVisitedPlaces = [];
 
-          allSchedules.forEach(item => {
+          if (accuracyOk) allSchedules.forEach(item => {
             const lat = parseFloat(item.lat);
             const lng = parseFloat(item.lng);
             if (isNaN(lat) || isNaN(lng)) return;
@@ -1155,6 +1182,10 @@
             banner.textContent = `30m 이내 방문 확인: ${newlyVisitedPlaces.join(', ')}`;
             banner.classList.remove('hidden');
             setStatus(`위치 기반(30m 이내) 방문 확인 완료 (${newlyVisitedPlaces.length}곳)`);
+          } else if (!accuracyOk) {
+            banner.textContent = `GPS 정확도 낮음(±${Math.round(accuracy)}m) — 자동 방문 확인 생략`;
+            banner.classList.remove('hidden');
+            setStatus(`GPS 오차 ±${Math.round(accuracy)}m — 자동 방문 확인은 하지 않았습니다. 정확해지면 '위치체크'를 눌러 주세요.`);
           } else if (isManual) {
             let minDist = Infinity;
             let nearestName = '';
@@ -1367,7 +1398,16 @@
 
       loadSelectionsAndVisits();
       selectTab(viewerMode === 'OB' ? 6 : 0);
+      updatePendingIndicator();
       checkNearbyVisits(false);
+
+      // 앱으로 돌아오면(다른 앱·잠금 해제) 시트에서 최신 일정을 다시 받아옵니다.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (window.location.protocol === 'file:') return;
+        if (Date.now() - lastSyncAt < 30000) return;
+        fetchSchedule(false);
+      });
 
       if (window.location.protocol === 'file:') {
         setStatus('로컬 미리보기 (방문 판정 반경: 30m 이내)');
@@ -1379,6 +1419,8 @@
     function setStatus(msg) {
       document.getElementById('syncStatus').textContent = msg;
     }
+
+    let lastSyncAt = 0;
 
     async function fetchSchedule(isManual) {
       if (window.location.protocol === 'file:') {
@@ -1395,6 +1437,15 @@
       }
 
       try {
+        // 오프라인에서 못 보낸 변경이 있으면 먼저 시트로 밀어 넣고, 모두 성공했을 때만 시트 데이터로 캐시를 갱신합니다.
+        if (pendingCount() > 0) {
+          const flushed = await flushPendingOps();
+          if (flushed.failed > 0) {
+            setStatus(`미전송 변경 ${flushed.failed}건 재전송 실패 — 네트워크를 확인해 주세요.`);
+            if (isManual) alert(`아직 시트에 보내지 못한 변경이 ${flushed.failed}건 있습니다.\n네트워크 연결을 확인한 뒤 다시 동기화해 주세요.`);
+            return;
+          }
+        }
         const res = await fetch(API_URL, { redirect: 'follow' });
         const json = await res.json();
         if (json.status === 'success' && Array.isArray(json.data) && json.data.length > 0) {
@@ -1405,6 +1456,7 @@
           selectTab(currentTab);
           const now = new Date();
           const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+          lastSyncAt = Date.now();
           setStatus(`구글 시트 동기화 완료 (${timeStr})`);
         }
       } catch (err) {
@@ -1412,7 +1464,7 @@
         if (isManual) alert('네트워크 연결 또는 시트 공유 권한을 확인해 주세요.');
       } finally {
         if (btn) {
-          btn.textContent = '새로고침';
+          btn.textContent = '동기화';
           btn.disabled = false;
         }
       }
@@ -1558,20 +1610,21 @@
       }
 
       setStatus('변경된 일정·시간을 구글 시트에 반영 중...');
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'reorder', items: updatedPayload })
-        });
-        for (const item of updatedPayload) {
-          await fetch(API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'updateTime', id: item.id, time: item.time })
-          });
+      let failed = 0;
+      const ops = [{ action: 'reorder', items: updatedPayload }]
+        .concat(updatedPayload.map(item => ({ action: 'updateTime', id: item.id, time: item.time })));
+      for (const op of ops) {
+        try {
+          await postToSheet(op);
+        } catch (e) {
+          queuePendingOp(op);
+          failed += 1;
         }
+      }
+      if (failed === 0) {
         setStatus('변경된 일정 및 시간이 구글 시트에 실시간 반영되었습니다.');
-      } catch (e) {
-        setStatus('로컬 반영 완료 (시트 전송 대기)');
+      } else {
+        setStatus(`순서·시간 변경이 시트에 일부만 반영됐습니다 (미전송 변경 ${pendingCount()}건). 네트워크를 확인해 주세요.`);
       }
     }
 
@@ -1600,7 +1653,7 @@
       document.getElementById('timeModalPlace').textContent = `${item.day}일차 · ${item.place}`;
       const currentFormatted = formatTime(item.time);
       document.getElementById('timeModalInput').value = currentFormatted || '12:00';
-      document.getElementById('shiftSubsequentTimesCheckbox').checked = true;
+      document.getElementById('shiftSubsequentTimesCheckbox').checked = false;
 
       const modal = document.getElementById('timeModal');
       modal.classList.remove('hidden');
@@ -1656,16 +1709,20 @@
       selectTab(currentTab);
 
       if (window.location.protocol !== 'file:') {
-        try {
-          for (const sItem of shiftedItems) {
-            await fetch(API_URL, {
-              method: 'POST',
-              body: JSON.stringify({ action: 'updateTime', id: sItem.id, time: sItem.time })
-            });
+        let failed = 0;
+        for (const sItem of shiftedItems) {
+          const timeOp = { action: 'updateTime', id: sItem.id, time: sItem.time };
+          try {
+            await postToSheet(timeOp);
+          } catch (e) {
+            queuePendingOp(timeOp);
+            failed += 1;
           }
+        }
+        if (failed === 0) {
           setStatus(`시간(${newTime}) 및 후속 일정(${shiftedItems.length}건)이 구글 시트에 반영되었습니다.`);
-        } catch (e) {
-          setStatus('시간 로컬 저장 완료');
+        } else {
+          setStatus(`시간(${newTime}) 변경 — 시트 반영 실패 ${failed}건 (미전송 변경 ${pendingCount()}건). 네트워크를 확인해 주세요.`);
         }
       } else {
         const deltaLabel = shiftedItems.length > 1 ? ` (후속 ${shiftedItems.length - 1}건 연쇄 이동)` : '';
@@ -1687,13 +1744,14 @@
       selectTab(currentTab);
 
       if (window.location.protocol !== 'file:') {
+        const clearOp = { action: 'updateTime', id: editingTimeItemId, time: '' };
         try {
-          await fetch(API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'updateTime', id: editingTimeItemId, time: '' })
-          });
+          await postToSheet(clearOp);
           setStatus('시간이 삭제되어 구글 시트에 반영되었습니다.');
-        } catch (e) {}
+        } catch (e) {
+          queuePendingOp(clearOp);
+          setStatus(`시간 삭제가 시트에 반영되지 않았습니다 (미전송 변경 ${pendingCount()}건). 네트워크를 확인해 주세요.`);
+        }
       }
       closeTimeModal();
     }
@@ -1947,8 +2005,9 @@
                 <span class="text-slate-700 break-keep">${t ? t + ' ' : ''}${escapeHtml(p)}</span>
               </div>
             `);
-          } else if (p.includes('호텔')) {
-            const hotelDetail = p.replace('호텔', '').replace(/[()]/g, '').trim() || '숙소';
+          } else if (isHotelPlaceName(p)) {
+            const roleMatch = p.match(/\(([^)]+)\)/);
+            const hotelDetail = roleMatch ? roleMatch[1] : (p.replace('호텔', '').replace(/[()]/g, '').trim() || '숙소');
             logisticsNotes.push(`
               <div class="mb-1.5 bg-amber-50/80 border border-amber-100 rounded-md p-1.5 flex items-start gap-1.5">
                 <span class="shrink-0 whitespace-nowrap bg-amber-600 text-white font-bold px-1.5 py-0.5 rounded text-[10px] leading-none mt-0.5">숙소</span>
@@ -1962,7 +2021,7 @@
           const t = formatTime(item.time);
           const isVisited = visitedIds.has(Number(item.id));
           const isCurrentActive = activeIds.has(Number(item.id));
-          const subMemo = (item.place === '집') ? `<span class="text-[11px] text-slate-500 block pl-10">수원시 장안구 하률로 71</span>` : '';
+          const subMemo = '';
           return `<div class="py-0.5 px-1 rounded leading-snug break-keep ${isCurrentActive ? 'bg-amber-100/90 ring-1 ring-amber-400 my-0.5' : ''} ${isVisited ? 'opacity-60' : ''}">
             <span class="inline-block font-bold ${isCurrentActive ? 'text-orange-700' : 'text-[#1d6586]'} w-10">${escapeHtml(t)}</span>
             <span class="text-slate-800 font-semibold ${isVisited ? 'line-through' : ''}">${escapeHtml(item.place)}</span>
@@ -2011,7 +2070,7 @@
               ${logisticsNotes.join('') || '<span class="text-slate-300">-</span>'}
             </td>
             <td onclick="selectTab(${day})" class="py-3 px-1 text-center align-middle cursor-pointer">
-              <span class="inline-block whitespace-nowrap bg-sky-100 hover:bg-sky-200 text-[#1d6586] font-bold text-xs px-2 py-2 rounded-lg">동선</span>
+              <span class="inline-block whitespace-nowrap bg-sky-100 hover:bg-sky-200 text-[#1d6586] font-bold text-[11px] px-1.5 py-2 rounded-lg">동선</span>
             </td>
           </tr>
         `;
@@ -2529,9 +2588,36 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
+      applyMemoModalMode();
+
       requestAnimationFrame(() => {
         ensureMiniMap('edit', item.lat, item.lng);
       });
+    }
+
+    // OB(어르신 기록용) 모드에서는 카드 내용을 볼 수만 있고, 고치거나 지울 수는 없습니다.
+    function applyMemoModalMode() {
+      const isReadOnly = viewerMode === 'OB';
+      ['modalPlaceInput', 'modalMemoInput', 'modalLatInput', 'modalLngInput', 'modalMapUrlInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.readOnly = isReadOnly;
+        el.classList.toggle('bg-slate-100', isReadOnly);
+      });
+      const categoryEl = document.getElementById('modalCategoryInput');
+      if (categoryEl) categoryEl.disabled = isReadOnly;
+
+      const hiddenItems = ['saveMemoBtn', 'deleteItemBtn', 'editSearchPlaceBtn'];
+      hiddenItems.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', isReadOnly);
+      });
+
+      const notice = document.getElementById('obReadonlyNotice');
+      if (notice) notice.classList.toggle('hidden', !isReadOnly);
+
+      const cancelBtn = document.getElementById('memoCancelBtn');
+      if (cancelBtn) cancelBtn.textContent = isReadOnly ? '닫기' : '취소';
     }
 
     function closeMemoModal() {
@@ -2549,20 +2635,86 @@
         body: JSON.stringify(bodyObj)
       });
       const text = await res.text();
+      let json = null;
       try {
-        const json = JSON.parse(text);
-        if (json.status === 'error') {
-          throw new Error(json.message || 'Apps Script error');
-        }
-        return json;
+        json = JSON.parse(text);
       } catch (e) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return { status: 'success' };
+        json = null;
       }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!json || json.status !== 'success') {
+        throw new Error((json && json.message) || '시트 응답을 확인할 수 없습니다');
+      }
+      return json;
+    }
+
+    // 오프라인·통신 실패로 시트에 못 넣은 변경을 보관했다가 다시 보냅니다.
+    const PENDING_OPS_KEY = 'fukuoka_trip_2026_pending_ops_v1';
+
+    function loadPendingOps() {
+      try {
+        const raw = localStorage.getItem(PENDING_OPS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePendingOps(queue) {
+      try {
+        localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(queue));
+      } catch (e) {}
+      updatePendingIndicator();
+    }
+
+    function pendingCount() {
+      return loadPendingOps().length;
+    }
+
+    function queuePendingOp(op) {
+      const queue = loadPendingOps();
+      queue.push({ op: op, at: Date.now() });
+      savePendingOps(queue);
+      return queue.length;
+    }
+
+    function updatePendingIndicator() {
+      const badge = document.getElementById('pendingBadge');
+      if (!badge) return;
+      const n = loadPendingOps().length;
+      if (n > 0) {
+        badge.textContent = `미전송 변경 ${n}건`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.textContent = '';
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function flushPendingOps() {
+      const queue = loadPendingOps();
+      if (queue.length === 0) return { sent: 0, failed: 0 };
+      const remain = [];
+      let sent = 0;
+      for (const entry of queue) {
+        try {
+          await postToSheet(entry.op);
+          sent += 1;
+        } catch (e) {
+          remain.push(entry);
+        }
+      }
+      savePendingOps(remain);
+      return { sent: sent, failed: remain.length };
     }
 
     async function saveMemo() {
       if (!editingItemId) return;
+      if (viewerMode === 'OB') {
+        setStatus('OB 모드에서는 일정을 수정할 수 없습니다. YB 모드로 바꿔 주세요.');
+        return;
+      }
       const newPlace = document.getElementById('modalPlaceInput').value.trim();
       const newCategory = document.getElementById('modalCategoryInput').value;
       const newMemo = document.getElementById('modalMemoInput').value;
@@ -2592,22 +2744,24 @@
       selectTab(currentTab);
 
       if (window.location.protocol !== 'file:') {
+        const updateOp = {
+          action: 'updateItem',
+          id: editingItemId,
+          day: target ? target.day : 1,
+          order: target ? target.order : 1,
+          time: target ? formatTime(target.time) : '',
+          place: newPlace,
+          lat: finalLat,
+          lng: finalLng,
+          category: newCategory,
+          memo: newMemo
+        };
         try {
-          await postToSheet({
-            action: 'updateItem',
-            id: editingItemId,
-            day: target ? target.day : 1,
-            order: target ? target.order : 1,
-            time: target ? formatTime(target.time) : '',
-            place: newPlace,
-            lat: finalLat,
-            lng: finalLng,
-            category: newCategory,
-            memo: newMemo
-          });
+          await postToSheet(updateOp);
           setStatus(`'${newPlace}' 위치(${finalLat}, ${finalLng}) 및 일정이 시트에 반영되었습니다.`);
         } catch (e) {
-          setStatus('로컬 저장 완료 — 시트 권한(Anyone) 및 Apps Script 배포를 확인해 주세요.');
+          queuePendingOp(updateOp);
+          setStatus(`저장 실패 — 시트에 반영되지 않았습니다 (미전송 변경 ${pendingCount()}건). 네트워크를 확인해 주세요.`);
         }
       } else {
         setStatus(`'${newPlace}' 수정 완료 (${finalLat}, ${finalLng})`);
@@ -2763,12 +2917,25 @@
       selectTab(currentTab);
 
       if (window.location.protocol !== 'file:') {
+        const addOp = { action: 'addItem', ...newItem };
+        const reorderOp = { action: 'reorder', items: reindexedPayload };
         try {
-          await postToSheet({ action: 'addItem', ...newItem });
-          await postToSheet({ action: 'reorder', items: reindexedPayload });
+          await postToSheet(addOp);
+        } catch (e) {
+          queuePendingOp(addOp);
+          queuePendingOp(reorderOp);
+          setStatus(`추가 실패 — 시트에 반영되지 않았습니다 (미전송 변경 ${pendingCount()}건). 네트워크를 확인해 주세요.`);
+          btn.textContent = '확정 및 추가';
+          btn.disabled = false;
+          closeAddModal();
+          return;
+        }
+        try {
+          await postToSheet(reorderOp);
           setStatus(`새 장소 '${place}'(${finalLat}, ${finalLng})가 구글 시트에 반영되었습니다.`);
         } catch (e) {
-          setStatus('로컬 반영 완료 — 시트 권한(Anyone) 또는 스크립트 배포를 확인해 주세요.');
+          queuePendingOp(reorderOp);
+          setStatus(`새 장소 '${place}'는 시트에 추가됐으나 순번 반영이 대기중입니다 (미전송 변경 ${pendingCount()}건).`);
         }
       } else {
         setStatus(`새 장소 '${place}' 추가 완료 (${finalLat}, ${finalLng})`);
@@ -2780,6 +2947,10 @@
     }
 
     async function deleteCurrentItem() {
+      if (viewerMode === 'OB') {
+        setStatus('OB 모드에서는 일정을 삭제할 수 없습니다. YB 모드로 바꿔 주세요.');
+        return;
+      }
       if (!editingItemId || !confirm('이 일정을 삭제할까요?')) return;
       const targetId = editingItemId;
       allSchedules = allSchedules.filter(x => Number(x.id) !== Number(targetId));
@@ -2792,13 +2963,14 @@
       closeMemoModal();
 
       if (window.location.protocol !== 'file:') {
+        const deleteOp = { action: 'deleteItem', id: targetId };
         try {
-          await fetch(API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'deleteItem', id: targetId })
-          });
+          await postToSheet(deleteOp);
           setStatus('일정이 구글 시트에서 삭제되었습니다.');
-        } catch (e) {}
+        } catch (e) {
+          queuePendingOp(deleteOp);
+          setStatus(`삭제 실패 — 시트에서는 아직 삭제되지 않았습니다 (미전송 변경 ${pendingCount()}건). 네트워크를 확인해 주세요.`);
+        }
       }
     }
 
@@ -3101,11 +3273,13 @@
       renderRawTable();
 
       if (window.location.protocol !== 'file:') {
+        const replaceOp = { action: 'replaceAll', items: allSchedules };
         try {
-          await postToSheet({ action: 'replaceAll', items: allSchedules });
+          await postToSheet(replaceOp);
           setStatus(`RAW 데이터 ${allSchedules.length}건이 구글 시트 및 전체 페이지에 일괄 반영되었습니다.`);
         } catch (e) {
-          setStatus(`로컬 반영 완료 — 시트 권한(Anyone) 또는 스크립트 배포 확인 필요 (${allSchedules.length}건)`);
+          queuePendingOp(replaceOp);
+          setStatus(`RAW 일괄 반영 실패 — 시트에 반영되지 않았습니다 (미전송 변경 ${pendingCount()}건).`);
         }
       } else {
         setStatus(`RAW 데이터 ${allSchedules.length}건이 전체 페이지에 동기화되었습니다.`);
